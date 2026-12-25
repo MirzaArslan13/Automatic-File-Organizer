@@ -1,0 +1,98 @@
+# How to Open and Edit This Project in VS Code
+
+## 1. Requirements
+
+Before starting, install:
+
+- Git
+- Visual Studio Code
+- C++ compiler (g++)
+- Ubuntu Linux
+
+## 2. Clone the Repository
+
+Open your Ubuntu terminal and run:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/Automatic-File-Organizer.git
+```
+
+Replace `YOUR-USERNAME` with your GitHub username.
+
+## 3. Open the Project in VS Code
+
+Move into the project directory:
+
+```bash
+cd Automatic-File-Organizer
+```
+
+Open the project:
+
+```bash
+code .
+```
+
+The project will open in Visual Studio Code.
+
+## 4. Edit Project Files
+
+1. Open the Explorer panel in VS Code.
+2. Select the file you want to edit.
+3. Write or modify your code.
+4. Save using Ctrl + S.
+
+## 5. Upload Your Changes to GitHub
+
+Open the VS Code terminal.
+
+Check modified files:
+
+```bash
+git status
+```
+
+Stage your changes:
+
+```bash
+git add .
+```
+
+Create a commit:
+
+```bash
+git commit -m "Describe your changes"
+```
+
+Upload changes:
+
+```bash
+git push
+```
+
+## 6. Get the Latest Team Changes
+
+Before starting new work, run:
+
+```bash
+git pull
+```
+
+This downloads and integrates the latest changes from the shared repository.
+
+## 7. Important Rules
+
+- Never share your GitHub password.
+- Always pull the latest changes before starting work.
+- Write meaningful commit messages.
+- Do not edit another member's work without coordination.
+- Test your changes before pushing.
+- Communicate with your team before making major changes.
+
+## 8. Example Commit Messages
+
+- Create project structure
+- Add image classification
+- Implement file movement
+- Fix duplicate filename handling
+- Update documentation
