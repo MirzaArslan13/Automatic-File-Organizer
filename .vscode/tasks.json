@@ -1,0 +1,55 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Smart Folder",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-pthread",
+                "main.cpp",
+                "scanner.cpp",
+                "organizer.cpp",
+                "file_manager.cpp",
+                "report.cpp",
+                "history.cpp",
+                "monitor.cpp",
+                "-o",
+                "smart_folder.exe"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Build Smart Folder tests",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "tests.cpp",
+                "scanner.cpp",
+                "organizer.cpp",
+                "file_manager.cpp",
+                "history.cpp",
+                "-o",
+                "smart_folder_tests.exe"
+            ],
+            "group": "test",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

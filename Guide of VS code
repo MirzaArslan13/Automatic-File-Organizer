@@ -1,98 +1,61 @@
-# How to Open and Edit This Project in VS Code
+# How to Open and Edit SMART FOLDER in VS Code
 
-## 1. Requirements
+## Requirements
 
-Before starting, install:
+- Windows 10 or 11
+- Git for Windows
+- Visual Studio Code and the Microsoft C/C++ extension
+- MSYS2 UCRT64 with GCC/G++
 
-- Git
-- Visual Studio Code
-- C++ compiler (g++)
-- Ubuntu Linux
+## Install the compiler
 
-## 2. Clone the Repository
-
-Open your Ubuntu terminal and run:
+Install MSYS2 from https://www.msys2.org/, open the **MSYS2 UCRT64** terminal, and run:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Automatic-File-Organizer.git
+pacman -Syu
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username.
+If asked to close the terminal during an update, reopen MSYS2 UCRT64 and rerun `pacman -Syu`. Add `C:\msys64\ucrt64\bin` to the Windows PATH. Open a new PowerShell terminal and verify `g++ --version`.
 
-## 3. Open the Project in VS Code
+## Open the project
 
-Move into the project directory:
+In PowerShell:
 
-```bash
-cd Automatic-File-Organizer
-```
-
-Open the project:
-
-```bash
+```powershell
+git clone https://github.com/MirzaArslan13/Automatic-File-Organizer.git
+Set-Location Automatic-File-Organizer
 code .
 ```
 
-The project will open in Visual Studio Code.
+Alternatively, use **File > Open Folder** in VS Code and choose the folder containing `main.cpp`.
 
-## 4. Edit Project Files
+## Build, test, and run
 
-1. Open the Explorer panel in VS Code.
-2. Select the file you want to edit.
-3. Write or modify your code.
-4. Save using Ctrl + S.
+Press `Ctrl+Shift+B` to run the **Build Smart Folder** task. To build the tests, choose **Terminal > Run Task > Build Smart Folder tests**, then run:
 
-## 5. Upload Your Changes to GitHub
+```powershell
+.\smart_folder_tests.exe
+.\smart_folder.exe
+```
 
-Open the VS Code terminal.
+The app uses `sample_downloads` by default. Select another folder explicitly from menu option 10. Review move plans before confirming them; temporary-file deletion always asks for confirmation.
 
-Check modified files:
+## Collaborate safely
 
-```bash
+Before starting new work, get the latest changes:
+
+```powershell
+git pull --ff-only
+```
+
+After editing, build and test, review `git status`, then commit and push a descriptive change:
+
+```powershell
 git status
-```
-
-Stage your changes:
-
-```bash
 git add .
-```
-
-Create a commit:
-
-```bash
-git commit -m "Describe your changes"
-```
-
-Upload changes:
-
-```bash
+git commit -m "Add safe C++17 file organization"
 git push
 ```
 
-## 6. Get the Latest Team Changes
-
-Before starting new work, run:
-
-```bash
-git pull
-```
-
-This downloads and integrates the latest changes from the shared repository.
-
-## 7. Important Rules
-
-- Never share your GitHub password.
-- Always pull the latest changes before starting work.
-- Write meaningful commit messages.
-- Do not edit another member's work without coordination.
-- Test your changes before pushing.
-- Communicate with your team before making major changes.
-
-## 8. Example Commit Messages
-
-- Create project structure
-- Add image classification
-- Implement file movement
-- Fix duplicate filename handling
-- Update documentation
+Never include passwords or tokens in source files or commit messages. Coordinate major changes with collaborators and avoid overwriting another contributor's work.
