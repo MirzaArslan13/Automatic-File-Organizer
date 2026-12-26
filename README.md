@@ -50,6 +50,57 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread main.cpp scanner.cpp organizer.
 
 The default target is `<project directory>\sample_downloads`. Select another existing folder with menu option **10**. A selected folder is not organized silently: the application previews and requests confirmation before moves. Organizing always presents the planned moves and asks before applying them.
 
+## Run automatically on Ubuntu without VS Code
+
+The same C++ source builds on Ubuntu. Install the compiler and clone the project:
+
+```bash
+sudo apt update
+sudo apt install build-essential git
+git clone https://github.com/MirzaArslan13/Automatic-File-Organizer.git
+cd Automatic-File-Organizer
+g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread main.cpp scanner.cpp organizer.cpp file_manager.cpp report.cpp history.cpp monitor.cpp -o smart_folder
+```
+
+To test the monitor manually against your Downloads folder:
+
+```bash
+./smart_folder --monitor "$HOME/Downloads"
+```
+
+This mode watches for new completed files and organizes them after multiple stable scans. It does not automatically process files that were already present when it started, and it never deletes files. Stop it with `Ctrl+C`.
+
+To start monitoring at your Ubuntu login, create a user-level systemd service:
+
+```bash
+mkdir -p "$HOME/.config/systemd/user"
+cat > "$HOME/.config/systemd/user/smart-folder.service" <<'EOF'
+[Unit]
+Description=SMART FOLDER Downloads monitor
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Automatic-File-Organizer
+ExecStart=%h/Automatic-File-Organizer/smart_folder --monitor %h/Downloads
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+EOF
+
+systemctl --user daemon-reload
+systemctl --user enable --now smart-folder.service
+systemctl --user status smart-folder.service
+```
+
+The repository folder name must match the service's `WorkingDirectory` and `ExecStart` paths; edit both if you cloned it under a different name. Stop or disable automatic monitoring with:
+
+```bash
+systemctl --user disable --now smart-folder.service
+```
+
 ## Build with VS Code
 
 The checked-in `.vscode/tasks.json` provides:

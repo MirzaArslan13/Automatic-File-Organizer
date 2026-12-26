@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <csignal>
 #include <filesystem>
 #include <iostream>
 #include <mutex>
@@ -15,6 +16,58 @@
 
 namespace
 {
+    volatile std::sig_atomic_t monitorStopRequested = 0;
+
+    void requestMonitorStop(int)
+    {
+        monitorStopRequested = 1;
+    }
+
+    int runMonitorMode(const std::filesystem::path& requestedRoot)
+    {
+        std::error_code error;
+        const auto status = std::filesystem::symlink_status(requestedRoot, error);
+        if (error || std::filesystem::is_symlink(status) ||
+            !std::filesystem::is_directory(status))
+        {
+            std::cerr << "Monitor path must be an existing, non-symbolic-link directory: "
+                      << requestedRoot.string();
+            if (error)
+            {
+                std::cerr << " (" << error.message() << ')';
+            }
+            std::cerr << '\n';
+            return 2;
+        }
+
+        const std::filesystem::path root =
+            std::filesystem::absolute(requestedRoot, error).lexically_normal();
+        if (error)
+        {
+            std::cerr << "Could not resolve monitor path: " << error.message() << '\n';
+            return 2;
+        }
+
+        History history(root / "history.txt");
+        std::mutex fileOperationMutex;
+        std::mutex outputMutex;
+        Monitor monitor(root, history, fileOperationMutex, outputMutex);
+
+        monitorStopRequested = 0;
+        std::signal(SIGINT, requestMonitorStop);
+        std::signal(SIGTERM, requestMonitorStop);
+        std::cout << "SMART FOLDER monitoring " << root.string()
+                  << " (Ctrl+C to stop).\n";
+        monitor.start();
+
+        while (monitorStopRequested == 0)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+        monitor.stop();
+        return 0;
+    }
+
     bool askYesNo(const std::string& prompt)
     {
         while (true)
@@ -105,8 +158,18 @@ namespace
     }
 }
 
-int main(int, char* argv[])
+int main(int argc, char* argv[])
 {
+    if (argc == 3 && std::string(argv[1]) == "--monitor")
+    {
+        return runMonitorMode(argv[2]);
+    }
+    if (argc != 1)
+    {
+        std::cerr << "Usage: smart_folder [--monitor <existing-folder>]\n";
+        return 2;
+    }
+
     std::error_code error;
     std::filesystem::path executable = std::filesystem::absolute(argv[0], error);
     if (error)
