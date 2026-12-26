@@ -1,7 +1,15 @@
 # SMART FOLDER
 ## An Automatic File Organizer and Storage Management System
 
-A beginner-friendly C++17 console application for organizing a selected folder safely. The application starts in the local `sample_downloads` directory. It never selects the Windows Downloads directory automatically.
+SMART FOLDER is a C++17 file organizer for Windows and Ubuntu. It can scan and organize a folder on demand, or monitor new downloads in the background. It starts in the local `sample_downloads` folder and never selects a real Downloads folder automatically.
+
+### Safety at a glance
+
+- Manual organization previews planned moves and asks for confirmation.
+- Background monitoring only processes new files after their size and modification time remain stable across scans.
+- Temporary-file deletion is interactive; duplicate detection never deletes anything.
+- Existing destination files are preserved. Symbolic links and incomplete `.crdownload`/`.part` downloads are skipped.
+- The Ubuntu systemd setup explicitly targets `$HOME/Downloads`; disable it with the command below whenever you want.
 
 ## Project files
 
@@ -16,6 +24,7 @@ A beginner-friendly C++17 console application for organizing a selected folder s
 | `monitor.h/.cpp` | Five-second background scan and completed-download stability checks |
 | `tests.cpp` | Focused tests for age limits, duplicates, and filename collisions |
 | `.vscode/tasks.json` | VS Code build and test tasks |
+| `Guide of VS code` | Windows and VS Code quick-start guide |
 | `sample_downloads/` | Safe, local default folder |
 
 ## Install on Windows 10/11
@@ -50,9 +59,9 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread main.cpp scanner.cpp organizer.
 
 The default target is `<project directory>\sample_downloads`. Select another existing folder with menu option **10**. A selected folder is not organized silently: the application previews and requests confirmation before moves. Organizing always presents the planned moves and asks before applying them.
 
-## Run automatically on Ubuntu without VS Code
+## Ubuntu deployment without VS Code
 
-The same C++ source builds on Ubuntu. Install the compiler and clone the project:
+VS Code is optional on Ubuntu. Install the compiler and Git, clone the repository, and build from a terminal:
 
 ```bash
 sudo apt update
@@ -70,7 +79,9 @@ To test the monitor manually against your Downloads folder:
 
 This mode watches for new completed files and organizes them after multiple stable scans. It does not automatically process files that were already present when it started, and it never deletes files. Stop it with `Ctrl+C`.
 
-To start monitoring at your Ubuntu login, create a user-level systemd service:
+### Start monitoring at login
+
+Create a user-level systemd service. The paths below match the default clone location `~/Automatic-File-Organizer`:
 
 ```bash
 mkdir -p "$HOME/.config/systemd/user"
@@ -95,11 +106,19 @@ systemctl --user enable --now smart-folder.service
 systemctl --user status smart-folder.service
 ```
 
+Confirm the output includes `Loaded: ... enabled` and `Active: active (running)`. To view service logs:
+
+```bash
+journalctl --user -u smart-folder.service -f
+```
+
 The repository folder name must match the service's `WorkingDirectory` and `ExecStart` paths; edit both if you cloned it under a different name. Stop or disable automatic monitoring with:
 
 ```bash
 systemctl --user disable --now smart-folder.service
 ```
+
+The service handles new completed downloads after it starts; it does not reorganize files that were already in Downloads when monitoring began. It never automatically deletes files.
 
 ## Build with VS Code
 
