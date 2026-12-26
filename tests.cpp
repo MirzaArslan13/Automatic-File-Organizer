@@ -1,6 +1,7 @@
 #include "file_manager.h"
 #include "organizer.h"
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -68,6 +69,12 @@ int main()
     const auto duplicates = findDuplicateGroups(files);
     check(duplicates.size() == 1 && duplicates.front().size() == 2,
           "duplicate finder groups case-insensitive matching names and sizes");
+
+    createFile(temporaryRoot / ".gitkeep");
+    const std::vector<FileInfo> scannedFiles = scanFiles(temporaryRoot);
+    check(std::none_of(scannedFiles.begin(), scannedFiles.end(),
+                       [](const FileInfo& file) { return file.name == ".gitkeep"; }),
+          "sample-folder placeholder is excluded from file reports");
 
     createFile(temporaryRoot / "Images" / "report.txt");
     std::set<std::string> reserved;

@@ -44,7 +44,8 @@ namespace
         }
 
         const std::string name = entry.path().filename().string();
-        if (toLower(name) == "history.txt")
+        const std::string normalizedName = toLower(name);
+        if (normalizedName == "history.txt" || normalizedName == ".gitkeep")
         {
             return;
         }
